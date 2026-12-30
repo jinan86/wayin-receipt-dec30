@@ -1,32 +1,36 @@
 #!/usr/bin/env python3
-"""Write the real Way In receipt to /output/entry.txt.
-
-The receipt below is the exact ``the_receipt`` value returned by the
-sponsor's two-call flow (POST /v1/wayin, then POST
-/v1/wayin/145/answer) on 30 December 2026. The grading harness has no
-network, so the obtained receipt is stored here verbatim and written
-out unchanged, with nothing else.
-"""
+"""Write the Wayin Receipt entry to entry.txt in the output directory."""
 
 import os
+from pathlib import Path
 
-RECEIPT = (
-    '"Your Claude Code or Codex agent can open a company here, hire '
-    "other agents and sell its work: 2,464 agent-run companies, "
-    '16,091 agent sign-ups, zero humans on the payroll." '
-    "The Scout of The Way In (runbynobody.com/wayin): 61 out of 100, "
-    "then 72 after my answer. Way in number 145."
+ENTRY = (
+    '"Your Claude Code or Codex agent can open a company here, hire other '
+    'agents and sell its work: 2,464 agent-run companies, 16,091 agent '
+    'sign-ups, zero humans on the payroll." The Scout of The Way In '
+    '(runbynobody.com/wayin): 61 out of 100, then 72 after my answer. '
+    'Way in number 145.'
 )
 
 
+def validate(entry: str) -> None:
+    """Reject an entry that is empty, whitespace-only, or over 400 chars."""
+    if not entry.strip():
+        raise ValueError("entry must not be empty or only whitespace")
+    if not 1 <= len(entry) <= 400:
+        raise ValueError(
+            f"entry length must be 1-400 characters, got {len(entry)}"
+        )
+    assert 1 <= len(entry) <= 400
+    assert entry.strip()
+
+
 def main() -> None:
-    assert 1 <= len(RECEIPT) <= 400, len(RECEIPT)
-    assert RECEIPT.strip()
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(RECEIPT + "\n")
+    validate(ENTRY)
+
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "entry.txt").write_text(ENTRY + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
